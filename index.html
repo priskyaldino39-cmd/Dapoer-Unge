@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dapoer Unge</title>
+<style>
+body{margin:0;background:#fff4e5;color:#381b16;font-family:Arial,sans-serif}
+header{background:#a91f1b;color:white;text-align:center;padding:25px}
+header h1{font-size:35px;margin:5px}
+main{padding:15px;max-width:600px;margin:auto}
+h2{color:#a91f1b}
+.card{background:white;padding:15px;margin:12px 0;border-radius:15px;box-shadow:0 2px 8px #0001}
+.item{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #eee}
+button{background:#a91f1b;color:white;border:0;padding:9px 13px;border-radius:8px;font-weight:bold}
+input,select,textarea{width:100%;padding:12px;margin:7px 0;box-sizing:border-box;border:1px solid #ccc;border-radius:8px}
+.total{font-size:23px;font-weight:bold;color:#a91f1b}
+#qris{display:none;text-align:center;background:#fff0d8;padding:15px;border-radius:12px}
+.order{background:#198754;width:100%;padding:15px;font-size:16px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>DAPOER UNGE 🌶️</h1>
+<p>SEBLAK PRASMANAN</p>
+<p>Pilih topping sesuka hati!</p>
+</header>
+
+<main>
+<h2>🍜 MENU TOPPING</h2>
+<div id="menu"></div>
+
+<div class="card">
+<h2>🛒 Keranjang</h2>
+<div id="cart">Belum ada pesanan.</div>
+<p class="total">Total: <span id="total">Rp0</span></p>
+
+<label>Nama pemesan</label>
+<input id="nama" placeholder="Nama kamu">
+
+<label>Metode pembayaran</label>
+<select id="bayar" onchange="pilihBayar()">
+<option value="Tunai / COD">Tunai / COD</option>
+<option value="QRIS">QRIS</option>
+<option value="Transfer bank / e-wallet">Transfer bank / e-wallet</option>
+</select>
+
+<div id="qris">
+<h3>QRIS DAPOER UNGE</h3>
+<p>Silakan minta kode QRIS kepada penjual untuk melakukan pembayaran.</p>
+<p>Pastikan nama merchant Dapoer Unge sebelum membayar.</p>
+</div>
+
+<label>Catatan</label>
+<textarea id="catatan" placeholder="Level pedas, alamat, dll."></textarea>
+
+<button class="order" onclick="pesan()">PESAN VIA WHATSAPP</button>
+<p style="font-size:12px">Minimal pembelian Rp10.000</p>
+</div>
+</main>
+
+<script>
+const WA="6282120137376";
+
+const menu=[
+["Aneka kerupuk (merah, ulir, Rafael)",1000],
+["Mie",1000],
+["Makaroni",1000],
+["Kencur",1000],
+["Batagor",1000],
+["Balungan",1000],
+["Ceker",1000],
+["Sayur kol",1000],
+["Sayur pakcoy",1000],
+["Lidah",2000],
+["Salmon",2000],
+["Sosis panjang",2000],
+["Sosis kecil",2000],
+["Fish roll",2000],
+["Tempura",2000],
+["Cumi",2000],
+["Jamur enoki",2000],
+["Dumpling keju",3000],
+["Dumpling ayam",3000],
+["Telur ayam",3000]
+];
+
+let keranjang={};
+
+function rupiah(n){
+return "Rp"+n.toLocaleString("id-ID");
+}
+
+function tampilMenu(){
+let html="";
+let kategori=[
+["TOPPING Rp1.000",1000],
+["TOPPING Rp2.000",2000],
+["TOPPING Rp3.000",3000]
+];
+
+kategori.forEach(k=>{
+html+=`<div class="card"><h3>${k[0]}</h3>`;
+menu.filter(x=>x[1]===k[1]).forEach(x=>{
+html+=`<div class="item">
+<span>${x[0]}<br>${rupiah(x[1])}</span>
+<button onclick="tambah('${x[0]}')">+</button>
+</div>`;
+});
+html+="</div>";
+});
+document.getElementById("menu").innerHTML=html;
+}
+
+function tambah(nama){
+keranjang[nama]=(keranjang[nama]||0)+1;
+render();
+}
+
+function render(){
+let total=0;
+let html="";
+Object.keys(keranjang).forEach(n=>{
+let jumlah=keranjang[n];
+let harga=menu.find(x=>x[0]===n)[1];
+total+=jumlah*harga;
+html+=`${n} x ${jumlah} = ${rupiah(jumlah*harga)}
+<button onclick="kurang('${n}')">-</button><br><br>`;
+});
+document.getElementById("cart").innerHTML=html||"Belum ada pesanan.";
+document.getElementById("total").innerText=rupiah(total);
+}
+
+function kurang(n){
+keranjang[n]--;
+if(keranjang[n]<=0)delete keranjang[n];
+render();
+}
+
+function pilihBayar(){
+document.getElementById("qris").style.display=
+document.getElementById("bayar").value==="QRIS"?"block":"none";
+}
+
+function pesan(){
+let nama=document.getElementById("nama").value.trim();
+let bayar=document.getElementById("bayar").value;
+let catatan=document.getElementById("catatan").value;
+let total=0;
+let daftar="";
+
+Object.keys(keranjang).forEach(n=>{
+let jumlah=keranjang[n];
+let harga=menu.find(x=>x[0]===n)[1];
+total+=jumlah*harga;
+daftar+=`- ${n} x ${jumlah} = ${rupiah(jumlah*harga)}\n`;
+});
+
+if(!nama)return alert("Isi nama pemesan!");
+if(total<10000)return alert("Minimal pembelian Rp10.000!");
+
+let pesan=
+`Halo Dapoer Unge! Saya mau pesan.\n\nNama: ${nama}\n\n${daftar}\nTotal: ${rupiah(total)}\nPembayaran: ${bayar}\nCatatan: ${catatan||"-"}`;
+
+window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(pesan),"_blank");
+}
+
+tampilMenu();
+</script>
+</body>
+</html>
